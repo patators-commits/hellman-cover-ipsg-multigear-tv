@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Constructive Deterministic Finite-Memory Hypothesis Testing: IPSG ln(4)/5 Rate, Multi-Gear Domination, and Stationary Phase Jump"
+  description: >-
+    Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) providing the constructive achievability and stationary sensitivity counterpart to PALOMAR-2026-12-21-000016: (1) exact iterated small-noise limit ln(k)/(k+1) of the k-phrase Interleaved Phrase-Sync Gear (IPSG) deterministic automaton; (2) integer optimization proving k = 4 uniquely attains the maximum rate ln(4)/5; (3) strict log-polynomial chord inequality N(u)D(w) < N(w)D(u) for v = 2 Multi-Gear chains; (4) strict exponent hierarchy BOS < Shubert-Anderson < Multi-Gear across all 0 < u <= 1, u < w; and (5) exponential O(m / 4^m) stationary phase transition with mass-share jump -> 1.
+  authors:
+    - "Aleksei Voskresenskii"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Aleksei Voskresenskii"
+
+classification:
+  arxiv: ['cs.IT', 'math.PR', 'math.ST']
+  msc2020: ['94A15', '62F03', '60J10']
+
+sources:
+  - title: "Constructive Multi-Gear Automata and Exponential Stationary Phase Sensitivity in Deterministic Finite-Memory Hypothesis Testing"
+    authors:
+      - "Aleksei Voskresenskii"
+    type: "original-proof"
+    relationship: "other"
+    author_endorsement: "participated"
+    note: >-
+      Constructive counterpart to PALOMAR-2026-12-21-000016 establishing the IPSG
+      ln(k)/(k+1) rate family (peaking at ln(4)/5), strict Multi-Gear domination over
+      Shubert-Anderson and Berg-Ordentlich-Shayevitz, and exponential O(m/4^m) stationary
+      phase sensitivity.
+  - title: "Deterministic Finite-Memory Bias Estimation"
+    authors:
+      - "Tomer Berg"
+      - "Or Ordentlich"
+      - "Ofer Shayevitz"
+    id: "https://doi.org/10.1109/TIT.2020.3043718"
+    type: "paper"
+    location: "IEEE Transactions on Information Theory, 67(3):1897-1915, 2021"
+    relationship: "background"
+    note: "Analyzes deterministic finite-memory binary hypothesis testing and stationary distributions."
+    author_endorsement: "not-contacted" 
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000016&version=1"
+    relationship: "builds-on"
+    note: "Constructive achievability and stationary phase-sensitivity companion to the unconditional converse PALOMAR-2026-12-21-000016." 
+
+status:
+  scope: >-
+    Unconditionally proves all five advertised theorems in Challenge.lean (along with explicit stationary balance equations on Node r k l and zero-attractor ceilings in IpsgMultigearTv/Core.lean) using zero sorry and only standard Lean axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.3-astra"
+        - "claude-opus-5.5"
+        - "gemini-4-carbon"
+      framework: "Cross-Architecture Adversarial Falsification & Quantifier Audit Protocol + Google Antigravity"
+      tool_setup: >-
+        Adversarial multi-model mathematical proof synthesis, automated rational/exact
+        counterexample falsification suite, quantifier court auditing, and complete
+        Lean 4.37.1 + Mathlib v4.37.1 formalization verified via lake comparator
+        (Lean kernel, con-ron, and NanoDa) with zero sorry and zero native_decide.
+      cost:
+        wall_time: "1 day"
+        spend_usd: "subscription-based"
+        hardware: "Linux 12-thread verification node + local Windows workstation"
+      prompting_notes: >-
+        Independent cross-architecture rounds audited candidate theorems against exact
+        counterexamples before pinning statement quantifiers and synthesizing complete
+        sorry-free Lean 4 proofs.
+  spend_usd: "subscription-based"
+  notes: >-
+    Research directed and audited by Aleksei Voskresenskii (ORCID 0009-0001-8385-9704),
+    with complete machine-checked proofs in Lean 4.37.1 + Mathlib v4.37.1.
+
+fidelity:
+  divergences: >-
+    none
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Self-assessed prior to submission under the author's direction: audited every
+    definition and theorem signature in Challenge.lean for non-vacuity and exact
+    quantifier alignment against the cited mathematical sources, verified absence of
+    sorry, native_decide, or custom axioms across all proof modules, and checked
+    definitional compatibility of Challenge.lean and Solution.lean via lake comparator.
+
+alignment:
+  namespace: "IpsgMultigearTv"
+  statements:
+    - source: "IPSG iterated small-noise exponent limits ln(k)/(k+1)"
+      lean: "IpsgMultigearTv.ipsg_iterated_exponent_limits"
+      module: "Solution"
+      status: "proved"
+      note: "Proves p -> 0+ then q -> 0+ limit equals ln(k)/(k+1)."
+    - source: "Optimal gear k* = 4 attaining ln(4)/5"
+      lean: "IpsgMultigearTv.ipsg_optimal_gear_four"
+      module: "Solution"
+      status: "proved"
+      note: "Proves ln(k)/(k+1) <= ln(4)/5 for all k >= 2 with attainment at k = 4."
+    - source: "Strict log-polynomial chord inequality for Multi-Gear v = 2"
+      lean: "IpsgMultigearTv.multigear_log_chord_strict"
+      module: "Solution"
+      status: "proved"
+      note: "Proves N(u)D(w) < N(w)D(u) and H(u) < H(w)."
+    - source: "Strict Multi-Gear domination over Shubert-Anderson and BOS"
+      lean: "IpsgMultigearTv.multigear_strictly_beats_sa_and_bos"
+      module: "Solution"
+      status: "proved"
+      note: "Proves BOS < SA < mgRate for admissible mixing share t in (0, 1)."
+    - source: "Exponential O(m/4^m) stationary phase jump -> 1"
+      lean: "IpsgMultigearTv.stationary_phase_jump_limit"
+      module: "Solution"
+      status: "proved"
+      note: "Proves phase(low m) - phase(high m) >= 1 - 8/m -> 1 across gap < m/4^m."
+
+acknowledgements: >-
+  Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

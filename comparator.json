@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IpsgMultigearTv.ipsg_iterated_exponent_limits",
+    "IpsgMultigearTv.ipsg_optimal_gear_four",
+    "IpsgMultigearTv.multigear_log_chord_strict",
+    "IpsgMultigearTv.multigear_strictly_beats_sa_and_bos",
+    "IpsgMultigearTv.stationary_phase_jump_limit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
