@@ -1,0 +1,37 @@
+{
+  "title": "Interrupted Phrase-Gear Finite-Memory Hypothesis-Testing Automata: Global Stationary Balance, Exact Error-Mass Formulas, and Exponential Total-Variation Sensitivity",
+  "upload_type": "software",
+  "description": "<p>Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) of operational (r + 1) * k + l-state Interrupted Phrase-Gear (IPSG) deterministic time-invariant hypothesis-testing automata (ipsg k r l : HTAutomaton (budget k r l)): (1) exact global Markov stationary balance IsStationary (ipsg k r l) x (law k r l x) across all k, l &gt;= 1, r &gt;= 0, and 0 &lt; x &lt; 1, strict state-wise positivity, and exact Type-I and Type-II stationary error formulas massB / total and massA / total governed by the phrase-gear amplification ratio rho_k(x) = (1 - x)^k / (1 - (1 - x)^k); (2) finite-m operational exponential total-variation sensitivity on the (5m + 4)-state two-wing automaton twoWingAutomaton 4 m: between low m = 1 / (m * 4^m) and high m = m / 4^m (|high m - low m| &lt; m / 4^m), the true stationary distributions satisfy 1 - 8 / m &lt;= tvDist(stationaryLaw(low m), stationaryLaw(high m)) &lt; 1; and (3) asymptotic unit total-variation jump tvDist -&gt; 1 as m -&gt; infinity under O(m * 4^(-m)) parameter perturbations in 5m + 4 states.</p><p>Verified in Lean 4.37.1 + Mathlib v4.37.1 with zero <code>sorry</code> and zero <code>native_decide</code> across three independent Lean 4 kernels (<code>Lean v4.37.1</code>, <code>con-ron</code>, and <code>NanoDa</code>) via <code>lake comparator</code>, connected to the Action Sufficiency formal research program (<a href=\"https://doi.org/10.5281/zenodo.25601139\">doi:10.5281/zenodo.25601139</a>).</p>",
+  "creators": [
+    {
+      "name": "Voskresenskii, Aleksei",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0001-8385-9704"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "Action Sufficiency Theory",
+    "cs.IT",
+    "math.ST",
+    "math.PR",
+    "MSC 62F03",
+    "MSC 60J10",
+    "MSC 94A15"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25601139",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/patators-commits/hellman-cover-ipsg-multigear-tv",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
