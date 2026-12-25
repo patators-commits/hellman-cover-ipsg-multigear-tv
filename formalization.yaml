@@ -2,9 +2,21 @@
 version: "v0.4"
 
 project:
-  name: "Constructive Deterministic Finite-Memory Hypothesis Testing: IPSG ln(4)/5 Rate, Multi-Gear Domination, and Stationary Phase Jump"
+  name: "Interrupted Phrase-Gear Finite-Memory Hypothesis-Testing Automata: Global Stationary Balance, Exact Error-Mass Formulas, and Exponential Total-Variation Sensitivity"
   description: >-
-    Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide) providing the constructive achievability and stationary sensitivity counterpart to PALOMAR-2026-12-21-000016: (1) exact iterated small-noise limit ln(k)/(k+1) of the k-phrase Interleaved Phrase-Sync Gear (IPSG) deterministic automaton; (2) integer optimization proving k = 4 uniquely attains the maximum rate ln(4)/5; (3) strict log-polynomial chord inequality N(u)D(w) < N(w)D(u) for v = 2 Multi-Gear chains; (4) strict exponent hierarchy BOS < Shubert-Anderson < Multi-Gear across all 0 < u <= 1, u < w; and (5) exponential O(m / 4^m) stationary phase transition with mass-share jump -> 1.
+    Unconditional Lean 4.37.1 + Mathlib v4.37.1 formalization (zero sorry, zero native_decide)
+    of operational (r + 1) * k + l-state Interrupted Phrase-Gear (IPSG) deterministic
+    time-invariant hypothesis-testing automata (ipsg k r l : HTAutomaton (budget k r l)):
+    (1) exact global Markov stationary balance IsStationary (ipsg k r l) x (law k r l x) across
+    all k, l >= 1, r >= 0, and 0 < x < 1, strict state-wise positivity, and exact Type-I and
+    Type-II stationary error formulas massB / total and massA / total governed by the phrase-gear
+    amplification ratio rho_k(x) = (1 - x)^k / (1 - (1 - x)^k);
+    (2) finite-m operational exponential total-variation sensitivity on the (5m + 4)-state
+    two-wing automaton twoWingAutomaton 4 m: between low m = 1 / (m * 4^m) and high m = m / 4^m
+    (|high m - low m| < m / 4^m), the true stationary distributions satisfy
+    1 - 8 / m <= tvDist(stationaryLaw(low m), stationaryLaw(high m)) < 1; and
+    (3) asymptotic unit total-variation jump tvDist -> 1 as m -> infinity under O(m * 4^(-m))
+    parameter perturbations in 5m + 4 states.
   authors:
     - "Aleksei Voskresenskii"
   license: "Apache-2.0"
@@ -12,41 +24,43 @@ project:
     - "Aleksei Voskresenskii"
 
 classification:
-  arxiv: ['cs.IT', 'math.PR', 'math.ST']
-  msc2020: ['94A15', '62F03', '60J10']
+  arxiv: ['cs.IT', 'math.ST', 'math.PR']
+  msc2020: ['62F03', '60J10', '94A15']
 
 sources:
-  - title: "Constructive Multi-Gear Automata and Exponential Stationary Phase Sensitivity in Deterministic Finite-Memory Hypothesis Testing"
+  - title: "Interrupted Phrase-Gear Finite-Memory Hypothesis-Testing Automata and Exponential Stationary Total-Variation Sensitivity"
     authors:
       - "Aleksei Voskresenskii"
     type: "original-proof"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      Constructive counterpart to PALOMAR-2026-12-21-000016 establishing the IPSG
-      ln(k)/(k+1) rate family (peaking at ln(4)/5), strict Multi-Gear domination over
-      Shubert-Anderson and Berg-Ordentlich-Shayevitz, and exponential O(m/4^m) stationary
-      phase sensitivity.
-  - title: "Deterministic Finite-Memory Bias Estimation"
+      Constructs the explicit (r + 1) * k + l-state deterministic Interrupted Phrase-Gear
+      automaton ipsg k r l, solves its full global Markov balance equations in closed form,
+      and proves 1 - 8/m <= tvDist < 1 (and tvDist -> 1) across O(m * 4^(-m)) Bernoulli
+      perturbations in 5m + 4 states.
+  - title: "Learning with Finite Memory"
     authors:
-      - "Tomer Berg"
-      - "Or Ordentlich"
-      - "Ofer Shayevitz"
-    id: "https://doi.org/10.1109/TIT.2020.3043718"
+      - "Martin E. Hellman"
+      - "Thomas M. Cover"
+    id: "https://doi.org/10.1214/aoms/1177696958"
     type: "paper"
-    location: "IEEE Transactions on Information Theory, 67(3):1897-1915, 2021"
+    location: "The Annals of Mathematical Statistics, 41(3):765-782, 1970"
     relationship: "background"
-    note: "Analyzes deterministic finite-memory binary hypothesis testing and stationary distributions."
-    author_endorsement: "not-contacted" 
+    note: "Foundational time-invariant finite-memory binary hypothesis-testing framework."
+    author_endorsement: "not-contacted"
 
 related_formalizations:
-  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000016&version=1"
-    relationship: "builds-on"
-    note: "Constructive achievability and stationary phase-sensitivity companion to the unconditional converse PALOMAR-2026-12-21-000016." 
+  - id: "https://github.com/patators-commits/hellman-cover-bos-converse"
+    relationship: "other"
+    note: "Companion 2-hypothesis finite-memory converse formalization."
 
 status:
   scope: >-
-    Unconditionally proves all five advertised theorems in Challenge.lean (along with explicit stationary balance equations on Node r k l and zero-attractor ceilings in IpsgMultigearTv/Core.lean) using zero sorry and only standard Lean axioms.
+    Unconditionally proves all three flagship operational automaton theorems in Challenge.lean
+    directly on HTAutomaton (budget k r l) transition kernels and stationary balance equations
+    (plus auxiliary multi-gear scaling algebra in IpsgMultigearTv.Core) using zero sorry, zero
+    native_decide, and only standard Lean axioms [propext, Classical.choice, Quot.sound].
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -63,18 +77,19 @@ automation:
         - "gemini-4-carbon"
       framework: "Cross-Architecture Adversarial Falsification & Quantifier Audit Protocol + Google Antigravity"
       tool_setup: >-
-        Adversarial multi-model mathematical proof synthesis, automated rational/exact
-        counterexample falsification suite, quantifier court auditing, and complete
-        Lean 4.37.1 + Mathlib v4.37.1 formalization verified via lake comparator
-        (Lean kernel, con-ron, and NanoDa) with zero sorry and zero native_decide.
+        Adversarial multi-model mathematical proof synthesis, exact rational Markov stationary-law
+        verification suite, quantifier court auditing, and complete Lean 4.37.1 + Mathlib v4.37.1
+        formalization verified via lake comparator (Lean kernel, con-ron, and NanoDa) with zero
+        sorry and zero native_decide.
       cost:
         wall_time: "1 day"
         spend_usd: "subscription-based"
         hardware: "Linux 12-thread verification node + local Windows workstation"
       prompting_notes: >-
-        Independent cross-architecture rounds audited candidate theorems against exact
-        counterexamples before pinning statement quantifiers and synthesizing complete
-        sorry-free Lean 4 proofs.
+        Replaced scalar 2-point mass ratios with the explicit (r + 1) * k + l-state deterministic
+        Interrupted Phrase-Gear automaton ipsg k r l, proved exact global stationary balance via
+        phrase_flux and gear_flux telescoping identities, and derived true stationary TV distance
+        convergence tvDist -> 1 across O(m * 4^(-m)) perturbations.
   spend_usd: "subscription-based"
   notes: >-
     Research directed and audited by Aleksei Voskresenskii (ORCID 0009-0001-8385-9704),
@@ -88,40 +103,30 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Self-assessed prior to submission under the author's direction: audited every
-    definition and theorem signature in Challenge.lean for non-vacuity and exact
-    quantifier alignment against the cited mathematical sources, verified absence of
-    sorry, native_decide, or custom axioms across all proof modules, and checked
-    definitional compatibility of Challenge.lean and Solution.lean via lake comparator.
+    Human author self-assessment by Aleksei Voskresenskii: audited the explicit ipsg k r l
+    automaton transition rules, constructive Fin state encoding, global stationary balance
+    equations, and total-variation bounds in Challenge.lean, verified zero sorry, zero
+    native_decide, and standard axioms only, and checked Challenge-Solution compatibility via
+    lake comparator.
 
 alignment:
   namespace: "IpsgMultigearTv"
   statements:
-    - source: "IPSG iterated small-noise exponent limits ln(k)/(k+1)"
-      lean: "IpsgMultigearTv.ipsg_iterated_exponent_limits"
+    - source: "Global Markov stationary balance and exact Type-I / Type-II error formulas for operational (k, r, l) IPSG automata"
+      lean: "IpsgMultigearTv.cover_hellman_chain_and_bos_sa_benchmark_derivation"
       module: "Solution"
       status: "proved"
-      note: "Proves p -> 0+ then q -> 0+ limit equals ln(k)/(k+1)."
-    - source: "Optimal gear k* = 4 attaining ln(4)/5"
-      lean: "IpsgMultigearTv.ipsg_optimal_gear_four"
+      note: "Proves IsStationary (ipsg k r l) x (law k r l x), strict positivity, and exact Type-I/II stationary error formulas."
+    - source: "Finite-m operational exponential total-variation sensitivity in 5m + 4 states"
+      lean: "IpsgMultigearTv.finite_operational_tv"
       module: "Solution"
       status: "proved"
-      note: "Proves ln(k)/(k+1) <= ln(4)/5 for all k >= 2 with attainment at k = 4."
-    - source: "Strict log-polynomial chord inequality for Multi-Gear v = 2"
-      lean: "IpsgMultigearTv.multigear_log_chord_strict"
+      note: "Proves budget 4 m m = 5*m + 4, |high m - low m| < m / 4^m, and 1 - 8/m <= tvDist < 1 between true stationary distributions."
+    - source: "Asymptotic unit total-variation jump as m -> infinity"
+      lean: "IpsgMultigearTv.tv_tendsto_one"
       module: "Solution"
       status: "proved"
-      note: "Proves N(u)D(w) < N(w)D(u) and H(u) < H(w)."
-    - source: "Strict Multi-Gear domination over Shubert-Anderson and BOS"
-      lean: "IpsgMultigearTv.multigear_strictly_beats_sa_and_bos"
-      module: "Solution"
-      status: "proved"
-      note: "Proves BOS < SA < mgRate for admissible mixing share t in (0, 1)."
-    - source: "Exponential O(m/4^m) stationary phase jump -> 1"
-      lean: "IpsgMultigearTv.stationary_phase_jump_limit"
-      module: "Solution"
-      status: "proved"
-      note: "Proves phase(low m) - phase(high m) >= 1 - 8/m -> 1 across gap < m/4^m."
+      note: "Proves Tendsto tvDist atTop (nhds 1) along (low m, high m) on twoWingAutomaton 4 m."
 
 acknowledgements: >-
   Lean 4 (v4.37.1), Mathlib4, leanprover/comparator, and the Palomar Registry maintainers.

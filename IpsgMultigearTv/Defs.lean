@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 @[expose] public section
 
@@ -9,33 +13,163 @@ namespace IpsgMultigearTv
 open Filter Finset
 open scoped Topology BigOperators
 
-def geom (x : ℝ) (n : ℕ) : ℝ := ∑ i ∈ Finset.range n, x ^ i
-def tri (x : ℝ) (r : ℕ) : ℝ := ∑ i ∈ Finset.range (r + 1), geom x (i + 1)
+noncomputable section
 
-noncomputable def rho (k : ℕ) (x : ℝ) : ℝ := (1 - x) ^ k / (1 - (1 - x) ^ k)
-noncomputable def a (x : ℝ) : ℝ := -Real.log x
-noncomputable def h (k : ℕ) (x : ℝ) : ℝ := max (Real.log (rho k x)) 0
+/-- Deterministic `S`-state binary hypothesis-testing automaton (`step` maps `(state, observation_bit)`
+to next state; `acceptH1` partitions states into `H_1` versus `H_0` decisions). -/
+structure HTAutomaton (S : ℕ) where
+  step : Fin S → Bool → Fin S
+  acceptH1 : Fin S → Bool
 
-noncomputable def exponent (k : ℕ) (p q : ℝ) : ℝ :=
-  |h k p * a q - h k q * a p| / (h k p + h k q + (k : ℝ) * (a p + a q))
+variable {S : ℕ}
 
-noncomputable def firstLimit (k : ℕ) (q : ℝ) : ℝ := (a q - h k q) / ((k : ℝ) + 1)
+/-- Single-step Markov transition kernel of `T : HTAutomaton S` under Bernoulli parameter `x`. -/
+def kernel (T : HTAutomaton S) (x : ℝ) (i j : Fin S) : ℝ :=
+  (if T.step i true = j then x else 0) +
+  (if T.step i false = j then 1 - x else 0)
 
-noncomputable def N (x : ℝ) : ℝ := Real.log (1 + x + x ^ 2)
-noncomputable def D (x : ℝ) : ℝ := Real.log (1 + x)
-noncomputable def H (x : ℝ) : ℝ := N x / D x
+/-- Stationary probability distribution `π` of `T` under Bernoulli parameter `x`. -/
+def IsStationary (T : HTAutomaton S) (x : ℝ)
+    (π : Fin S → ℝ) : Prop :=
+  (∀ i, 0 ≤ π i) ∧ (∑ i, π i) = 1 ∧
+  ∀ j, (∑ i, π i * kernel T x i j) = π j
 
-def F (d f t : ℝ) : ℝ := d + t * (f - d)
-def G (d g t : ℝ) : ℝ := d - t * (d - g)
-noncomputable def mgRate (a b d f g t : ℝ) : ℝ :=
-  (b * F d f t + a * G d g t) / (2 * (b + G d g t))
-noncomputable def SA (a b d : ℝ) : ℝ := d * (a + b) / (2 * a)
-noncomputable def BOS (d : ℝ) : ℝ := d / 2
+/-- Stationary Type-I error mass `∑_{acceptH1 i = true} π i`. -/
+def typeIError (T : HTAutomaton S) (_p : ℝ)
+    (π : Fin S → ℝ) : ℝ :=
+  ∑ i, if T.acceptH1 i then π i else 0
 
-noncomputable def scaledA (x : ℝ) (m : ℕ) : ℝ := x ^ m * tri (rho 4 x) m
-def scaledB (x : ℝ) (m : ℕ) : ℝ := x * geom x m
-noncomputable def phase (x : ℝ) (m : ℕ) : ℝ := scaledA x m / (scaledA x m + scaledB x m)
-noncomputable def low (m : ℕ) : ℝ := 1 / ((m : ℝ) * 4 ^ m)
-noncomputable def high (m : ℕ) : ℝ := (m : ℝ) / 4 ^ m
+/-- Stationary Type-II error mass `∑_{acceptH1 i = false} π i`. -/
+def typeIIError (T : HTAutomaton S) (_q : ℝ)
+    (π : Fin S → ℝ) : ℝ :=
+  ∑ i, if T.acceptH1 i then 0 else π i
+
+/-- Total-variation distance `(1 / 2) ∑_i |π_i - μ_i|` between state distributions on `Fin S`. -/
+def tvDist (π μ : Fin S → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∑ i, |π i - μ i|
+
+/-- Classical `S`-state Cover–Hellman Birth-and-Death linear chain automaton (`+1` on `true`,
+`-1` on `false`, upper-half acceptance `S ≤ 2 * i`). -/
+def chAutomaton (S : ℕ) : HTAutomaton S where
+  step i b :=
+    if b then
+      if h : i.val + 1 < S then ⟨i.val + 1, h⟩ else i
+    else
+      ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩
+  acceptH1 i := decide (S ≤ 2 * i.val)
+
+/-- Partial geometric sum `∑_{i < n} x^i`. -/
+def geom (x : ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ range n, x ^ i
+
+/-- Triangular double geometric sum `∑_{i < n + 1} geom x (i + 1)`. -/
+def tri (x : ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ range (n + 1), geom x (i + 1)
+
+/-- Phrase-gear amplification ratio `ρ_k(x) = (1 - x)^k / (1 - (1 - x)^k)`. -/
+def rho (k : ℕ) (x : ℝ) : ℝ :=
+  (1 - x) ^ k / (1 - (1 - x) ^ k)
+
+/-- Unnormalized stationary mass `x^l · tri(ρ_k(x), r)` of the `H_0` `(r + 1) × k` gear wing. -/
+def massA (k r l : ℕ) (x : ℝ) : ℝ :=
+  x ^ l * tri (rho k x) r
+
+/-- Unnormalized stationary mass `x · geom(x, l)` of the `H_1` `l`-rung confirmation wing. -/
+def massB (l : ℕ) (x : ℝ) : ℝ :=
+  x * geom x l
+
+/-- Total unnormalized stationary mass `massA k r l x + massB l x`. -/
+def total (k r l : ℕ) (x : ℝ) : ℝ :=
+  massA k r l x + massB l x
+
+/-- Balanced `k = 4`, `r = l = m` `H_0`-wing mass `massA 4 m m x`. -/
+def scaledA (x : ℝ) (m : ℕ) : ℝ := massA 4 m m x
+/-- Balanced `l = m` `H_1`-wing mass `massB m x`. -/
+def scaledB (x : ℝ) (m : ℕ) : ℝ := massB m x
+
+/-- Stationary `H_0`-wing occupancy share `scaledA x m / (scaledA x m + scaledB x m)`. -/
+def phase (x : ℝ) (m : ℕ) : ℝ :=
+  scaledA x m / (scaledA x m + scaledB x m)
+
+/-- Sub-critical Bernoulli parameter `low m = 1 / (m · 4^m)`. -/
+def low (m : ℕ) : ℝ := 1 / ((m : ℝ) * 4 ^ m)
+/-- Super-critical Bernoulli parameter `high m = m / 4^m`. -/
+def high (m : ℕ) : ℝ := (m : ℝ) / 4 ^ m
+
+/-- Structured state space `(Fin (r + 1) × Fin k) ⊕ Fin l` of the `(k, r, l)` Interrupted Phrase-Gear
+Automaton (`IPSG`). -/
+abbrev Q (k r l : ℕ) :=
+  (Fin (r + 1) × Fin k) ⊕ Fin l
+
+/-- Exact finite-memory state budget `(r + 1) * k + l` of `ipsg k r l`. -/
+def budget (k r l : ℕ) : ℕ := (r + 1) * k + l
+
+/-- Constructive bijection `Q k r l ≃ Fin (budget k r l)` without `Classical.choice` or tactics. -/
+def encoding (k r l : ℕ) : Q k r l ≃ Fin (budget k r l) :=
+  (Equiv.sumCongr finProdFinEquiv (Equiv.refl (Fin l))).trans finSumFinEquiv
+
+/-- Safe modular index `i mod n` in `Fin n` for `[NeZero n]`. -/
+def idx (n : ℕ) [NeZero n] (i : ℕ) : Fin n :=
+  ⟨i % n, Nat.mod_lt i (Nat.pos_of_ne_zero (NeZero.ne n))⟩
+
+/-- Entry state of gear level `i` in `Q k r l` (`i = 0` enters the `H_1` run wing; `i ≥ 1` enters
+row `min (i - 1) r` at phrase counter `0`). -/
+def head (k r l : ℕ) [NeZero k] [NeZero l] (i : ℕ) : Q k r l :=
+  if i = 0 then Sum.inr (idx l 0)
+  else Sum.inl
+    (⟨min (i - 1) r, Nat.lt_succ_of_le (min_le_right _ _)⟩, idx k 0)
+
+/-- Phrase-counter advance within gear row `i : Fin (r + 1)` (promoting to `head (i + 2)` at `j = k`). -/
+def row (k r l : ℕ) [NeZero k] [NeZero l]
+    (i : Fin (r + 1)) (j : ℕ) : Q k r l :=
+  if j < k then Sum.inl (i, idx k j)
+  else head k r l (i.val + 2)
+
+/-- Confirmation-run advance in the `H_1` wing (resetting to deep gear `head (r + 1)` upon completion `j = l`). -/
+def run (k r l : ℕ) [NeZero k] [NeZero l] (j : ℕ) : Q k r l :=
+  if j < l then Sum.inr (idx l j)
+  else head k r l (r + 1)
+
+/-- Deterministic state-transition function of the `(k, r, l)` Interrupted Phrase-Gear Automaton on `Q k r l`. -/
+def move (k r l : ℕ) [NeZero k] [NeZero l] :
+    Q k r l → Bool → Q k r l
+  | .inl (i, _), true => head k r l i.val
+  | .inl (i, j), false => row k r l i (j.val + 1)
+  | .inr j, true => run k r l (j.val + 1)
+  | .inr _, false => head k r l 0
+
+/-- Binary hypothesis decision on `Q k r l` (`false` on `.inl`, `true` on `.inr`). -/
+def decision (k r l : ℕ) : Q k r l → Bool
+  | .inl _ => false
+  | .inr _ => true
+
+/-- Operational `(r + 1) * k + l`-state Interrupted Phrase-Gear Automaton `ipsg k r l : HTAutomaton (budget k r l)`. -/
+def ipsg (k r l : ℕ) [NeZero k] [NeZero l] :
+    HTAutomaton (budget k r l) where
+  step i b := encoding k r l
+    (move k r l ((encoding k r l).symm i) b)
+  acceptH1 i := decision k r l ((encoding k r l).symm i)
+
+/-- Unnormalized stationary state weight on `Q k r l` solving global Markov balance `π P_x = π`. -/
+def weight (k r l : ℕ) (x : ℝ) : Q k r l → ℝ
+  | .inl (i, j) =>
+    x ^ l * x * (1 + rho k x) *
+      geom (rho k x) (i.val + 1) * (1 - x) ^ j.val
+  | .inr j => x * x ^ j.val
+
+/-- Normalized stationary probability distribution of `ipsg k r l` on `Fin (budget k r l)`. -/
+def law (k r l : ℕ) (x : ℝ) :
+    Fin (budget k r l) → ℝ :=
+  fun i => weight k r l x ((encoding k r l).symm i) /
+    total k r l x
+
+/-- Balanced two-wing `(k, m, m)` Interrupted Phrase-Gear Automaton on `(m + 1) * k + m` states. -/
+def twoWingAutomaton (k m : ℕ) [NeZero k] [NeZero m] :=
+  ipsg k m m
+
+/-- Exact stationary distribution of `twoWingAutomaton k m` under Bernoulli parameter `x`. -/
+def stationaryLaw (k m : ℕ) (x : ℝ) := law k m m x
+
+end
 
 end IpsgMultigearTv

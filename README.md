@@ -1,39 +1,15 @@
-# Constructive Deterministic Finite-Memory Hypothesis Testing: `IPSG` $\ln 4 / 5$ Rate, Multi-Gear Domination, and Stationary Phase Jump
+# Interrupted Phrase-Gear Finite-Memory Hypothesis-Testing Automata: Global Stationary Balance, Exact Error-Mass Formulas, and Exponential Total-Variation Sensitivity
 
 [![ORCID 0009-0001-8385-9704](https://img.shields.io/badge/ORCID-0009--0001--8385--9704-a6ce39)](https://orcid.org/0009-0001-8385-9704)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Unconditional **Lean 4.37.1 + Mathlib v4.37.1** constructive companion to [`PALOMAR-2026-12-21-000016`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000016&version=1), proving the `IPSG` $\ln 4 / 5$ small-noise rate, strict `Multi-Gear (v = 2)` domination over Shubert–Anderson and BOS, and exponential $O(m/4^m)$ stationary phase sensitivity.
+Unconditional **Lean 4.37.1 + Mathlib v4.37.1** (`0 sorry`, `0 native_decide`) formalization of `(r + 1) k + l`-state deterministic Interrupted Phrase-Gear (`IPSG`) finite-memory hypothesis-testing automata (`ipsg k r l : HTAutomaton (budget k r l)`).
 
-- **Author:** Aleksei Voskresenskii ([ORCID `0009-0001-8385-9704`](https://orcid.org/0009-0001-8385-9704))
-- **Toolchain:** `leanprover/lean4:v4.37.1` + `mathlib4` `v4.37.1`
-- **Verification Kernels:** `Lean` (`v4.37.1`), `con-ron`, and `NanoDa` via `lake comparator`
-- **Axioms:** `propext`, `Classical.choice`, `Quot.sound` (`0` `sorry`s in proof modules, `0` `native_decide`)
-- **License:** Apache-2.0
+## Main Formalized Theorems (`Challenge.lean` / `Solution.lean`)
 
----
-
-## Advertised Theorems (`Challenge.lean` / `Solution.lean`)
-
-1. **`IpsgMultigearTv.ipsg_iterated_exponent_limits`** — iterated `p → 0⁺`, `q → 0⁺` limit `ln k / (k + 1)` of `k`-phrase `IPSG`.
-2. **`IpsgMultigearTv.ipsg_optimal_gear_four`** — global integer maximum `ln 4 / 5` at `k = 4`.
-3. **`IpsgMultigearTv.multigear_log_chord_strict`** — strict log-polynomial chord inequality `N(u) D(w) < N(w) D(u)`.
-4. **`IpsgMultigearTv.multigear_strictly_beats_sa_and_bos`** — `BOS < SA < Multi-Gear` across `0 < u ≤ 1`, `u < w`.
-5. **`IpsgMultigearTv.stationary_phase_jump_limit`** — `phase(low m) - phase(high m) ≥ 1 - 8/m → 1` across parameter gap `< m / 4^m`.
-
----
-
-## Repository Structure
-
-- `Challenge.lean` — standalone human-auditable statement surface importing only `Mathlib`.
-- `Solution.lean` — exports all proved theorems matching `Challenge.lean` and `comparator.json`.
-- `IpsgMultigearTv/Defs.lean` — shared transparent definitions matching `Challenge.lean` definitionally.
-- `IpsgMultigearTv/Core.lean` — complete machine-checked proof development (`0 sorry`, `0 native_decide`).
-- `IpsgMultigearTv.lean` — top-level bridge connecting `IpsgMultigearTv/Core.lean` to the `Challenge.lean` surface.
-- `comparator.json` — `lake comparator` verification contract.
-- `formalization.yaml` — Palomar `v0.4` formalization metadata.
-
----
+1. **`IpsgMultigearTv.cover_hellman_chain_and_bos_sa_benchmark_derivation`** — Proves exact global Markov stationary balance `IsStationary (ipsg k r l) x (law k r l x)` for every `k, l ≥ 1`, `r ≥ 0`, and `0 < x < 1`, strict state-wise positivity, and exact closed-form Type-I and Type-II stationary error masses `massB l x / total k r l x` and `massA k r l x / total k r l x`.
+2. **`IpsgMultigearTv.finite_operational_tv`** — Proves that on the `(5m + 4)`-state two-wing automaton `twoWingAutomaton 4 m` (`m ≥ 4`), an exponentially small Bernoulli parameter shift `|high m - low m| < m / 4^m` drives the true stationary distributions to total-variation distance `1 - 8 / m ≤ tvDist < 1`.
+3. **`IpsgMultigearTv.tv_tendsto_one`** — Proves `tvDist (stationaryLaw 4 m (low m)) (stationaryLaw 4 m (high m)) → 1` as `m → ∞`.
 
 ## Building and Verifying
 
